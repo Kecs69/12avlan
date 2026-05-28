@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Switch VLAN Oktatóoldal</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        background: linear-gradient(135deg,#0f172a,#1e3a8a,#0f766e);
+        color:white;
+        overflow-x:hidden;
+    }
+
+    header{
+        text-align:center;
+        padding:60px 20px;
+        background: rgba(0,0,0,0.3);
+        backdrop-filter: blur(8px);
+    }
+
+    header h1{
+        font-size:3rem;
+        color:#38bdf8;
+        margin-bottom:15px;
+    }
+
+    header p{
+        font-size:1.2rem;
+        color:#e2e8f0;
+    }
+
+    nav{
+        display:flex;
+        justify-content:center;
+        gap:20px;
+        padding:20px;
+        flex-wrap:wrap;
+        background:#111827;
+        position:sticky;
+        top:0;
+        z-index:100;
+    }
+
+    nav button{
+        padding:12px 22px;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        background:#2563eb;
+        color:white;
+        font-weight:bold;
+        transition:0.3s;
+    }
+
+    nav button:hover{
+        background:#06b6d4;
+        transform:scale(1.05);
+    }
+
+    section{
+        max-width:1100px;
+        margin:40px auto;
+        padding:30px;
+        background:rgba(255,255,255,0.08);
+        border-radius:20px;
+        backdrop-filter:blur(10px);
+        box-shadow:0 0 20px rgba(0,0,0,0.3);
+    }
+
+    h2{
+        color:#facc15;
+        margin-bottom:20px;
+        font-size:2rem;
+    }
+
+    p{
+        line-height:1.8;
+        margin-bottom:15px;
+    }
+
+    .card-container{
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+        gap:20px;
+        margin-top:20px;
+    }
+
+    .card{
+        background:linear-gradient(145deg,#1e293b,#0f172a);
+        padding:20px;
+        border-radius:15px;
+        transition:0.4s;
+        border:1px solid rgba(255,255,255,0.1);
+    }
+
+    .card:hover{
+        transform:translateY(-8px);
+        box-shadow:0 0 20px #38bdf8;
+    }
+
+    .card h3{
+        color:#38bdf8;
+        margin-bottom:10px;
+    }
+
+    .diagram{
+        margin-top:20px;
+        background:#020617;
+        padding:20px;
+        border-radius:15px;
+        overflow:auto;
+        color:#22c55e;
+        font-family:monospace;
+    }
+
+    footer{
+        text-align:center;
+        padding:30px;
+        background:#020617;
+        margin-top:40px;
+    }
+
+    .attack{
+        color:#f87171;
+        font-weight:bold;
+    }
+
+    .success{
+        color:#4ade80;
+    }
+
+    .glow{
+        animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow{
+        from{
+            text-shadow:0 0 10px #38bdf8;
+        }
+        to{
+            text-shadow:0 0 25px #06b6d4;
+        }
+    }
+
+    .top-btn{
+        position:fixed;
+        right:20px;
+        bottom:20px;
+        background:#facc15;
+        color:black;
+        border:none;
+        padding:15px;
+        border-radius:50%;
+        cursor:pointer;
+        font-size:18px;
+        display:none;
+    }
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1 class="glow">Switch & VLAN Oktatóoldal</h1>
+    <p>VLAN kiosztások • Portok • Switch konfiguráció • Támadási lehetőségek</p>
+</header>
+
+<nav>
+    <button onclick="scrollToSection('vlan')">VLAN</button>
+    <button onclick="scrollToSection('ports')">Portok</button>
+    <button onclick="scrollToSection('security')">Biztonság</button>
+    <button onclick="scrollToSection('attacks')">Támadások</button>
+</nav>
+
+<section id="vlan">
+    <h2>VLAN Kiosztások</h2>
+
+    <p>
+        A VLAN (Virtual Local Area Network) segítségével logikailag külön hálózatokra osztható egy switch.
+        Ez növeli a biztonságot és csökkenti a broadcast forgalmat.
+    </p>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>VLAN 10</h3>
+            <p>Iroda hálózat</p>
+            <p class="success">192.168.10.0/24</p>
+        </div>
+
+        <div class="card">
+            <h3>VLAN 20</h3>
+            <p>Vendég hálózat</p>
+            <p class="success">192.168.20.0/24</p>
+        </div>
+
+        <div class="card">
+            <h3>VLAN 30</h3>
+            <p>Szerver hálózat</p>
+            <p class="success">192.168.30.0/24</p>
+        </div>
+    </div>
+
+    <div class="diagram">
+Switch1
+├── Fa0/1 → VLAN10
+├── Fa0/2 → VLAN10
+├── Fa0/5 → VLAN20
+├── Fa0/10 → VLAN30
+└── Gi0/1 → TRUNK
+    </div>
+</section>
+
+<section id="ports">
+    <h2>Switch Portok</h2>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>Access Port</h3>
+            <p>
+                Egyetlen VLAN-hoz tartozik.
+                Általában végpontokhoz használják.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Trunk Port</h3>
+            <p>
+                Több VLAN forgalmát továbbítja.
+                Switch-ek között használják.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Native VLAN</h3>
+            <p>
+                Címkézetlen forgalom VLAN-ja trunk kapcsolaton.
+            </p>
+        </div>
+    </div>
+
+    <div class="diagram">
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+
+interface GigabitEthernet0/1
+ switchport mode trunk
+    </div>
+</section>
+
+<section id="security">
+    <h2>Biztonsági Beállítások</h2>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>Port Security</h3>
+            <p>MAC cím alapú védelem a jogosulatlan eszközök ellen.</p>
+        </div>
+
+        <div class="card">
+            <h3>BPDU Guard</h3>
+            <p>Megakadályozza a rogue switch csatlakozását.</p>
+        </div>
+
+        <div class="card">
+            <h3>DHCP Snooping</h3>
+            <p>Védi a hálózatot hamis DHCP szerverektől.</p>
+        </div>
+    </div>
+</section>
+
+<section id="attacks">
+    <h2>Támadási Lehetőségek</h2>
+
+    <div class="card-container">
+
+        <div class="card">
+            <h3 class="attack">VLAN Hopping</h3>
+            <p>
+                A támadó trunk kapcsolatot próbál létrehozni,
+                hogy más VLAN-okba jusson.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3 class="attack">MAC Flooding</h3>
+            <p>
+                Hamis MAC címekkel túlterhelik a switch CAM tábláját.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3 class="attack">ARP Spoofing</h3>
+            <p>
+                Hamis ARP válaszokkal lehallgatható a forgalom.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="diagram">
+Védekezési javaslatok:
+✔ Port Security
+✔ Native VLAN módosítás
+✔ VLAN-ok elkülönítése
+✔ ACL szabályok
+✔ DHCP Snooping
+    </div>
+</section>
+
+<footer>
+    <p>Switch & VLAN Oktatóoldal | GitHub Pages kompatibilis</p>
+</footer>
+
+<button class="top-btn" id="topBtn" onclick="topFunction()">↑</button>
+
+<script>
+
+function scrollToSection(id){
+    document.getElementById(id).scrollIntoView({
+        behavior:'smooth'
+    });
+}
+
+const topBtn = document.getElementById("topBtn");
+
+window.onscroll = function(){
+    if(document.body.scrollTop > 300 || document.documentElement.scrollTop > 300){
+        topBtn.style.display = "block";
+    }else{
+        topBtn.style.display = "none";
+    }
+}
+
+function topFunction(){
+    window.scrollTo({
+        top:0,
+        behavior:'smooth'
+    });
+}
+
+console.log("VLAN Oktatóoldal betöltve.");
+
+</script>
+
+</body>
+</html>
